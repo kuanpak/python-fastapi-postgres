@@ -1,0 +1,36 @@
+# The one file the platform reads from the repository (the App Config): what is
+# true of the app in every Environment. It carries no tracing setting and no credential.
+#
+# The database connection: the host is a plain setting, and the user and the password come
+# from a SecretReference, by name. The repository holds no credential: at deploy time the
+# platform renders an ExternalSecret for the SecretReference, the External Secrets Operator
+# copies the value in from the platform's secret store, and the container reads it here.
+apiVersion: openchoreo.dev/v1alpha1
+kind: workload-descriptor
+metadata:
+  name: python-fastapi-postgres
+containers:
+  - name: app
+    env:
+      - key: DATABASE_HOST
+        # The database's host, as this cluster reaches it: <service>.<namespace>.
+        value: postgres.database.svc
+      - key: DATABASE_NAME
+        value: appdb
+      - key: DATABASE_SSLMODE
+        value: require
+      - key: DATABASE_USER
+        valueFrom:
+          secretKeyRef:
+            name: appdb-appuser
+            key: username
+      - key: DATABASE_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: appdb-appuser
+            key: password
+endpoints:
+  - name: webapp-endpoint
+    port: 8080
+    type: HTTP
+    visibility: [external]
