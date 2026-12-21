@@ -16,7 +16,7 @@ metadata:
 configurations:
   env:
     - name: DATABASE_HOST
-      value: postgres.database.svc
+      value: localhost   # override per environment: the release binding's workloadOverrides
     - name: DATABASE_NAME
       value: appdb
     - name: DATABASE_SSLMODE
